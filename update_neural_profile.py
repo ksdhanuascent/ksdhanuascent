@@ -145,12 +145,13 @@ def generate_fallback_weeks(now, num_weeks=26):
 def fetch_github_data(token: str):
     """Queries GitHub GraphQL API for profile telemetry."""
     if not token:
-        print("[HUD // INFO] No GitHub token provided; using calibrated telemetry cache.")
-        return get_fallback_data()
+        raise RuntimeError(
+            "No GitHub token provided. Set GITHUB_TOKEN (or GH_TOKEN) to fetch live contributions."
+        )
 
     query = """
     query {
-      user(login: "%s") {
+      viewer {
         contributionsCollection {
           contributionCalendar {
             totalContributions
@@ -180,7 +181,7 @@ def fetch_github_data(token: str):
         }
       }
     }
-    """ % USER_LOGIN
+    """
 
     req = urllib.request.Request(
         GRAPHQL_URL,
@@ -196,11 +197,10 @@ def fetch_github_data(token: str):
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
 
-        if "errors" in data or "data" not in data or not data["data"].get("user"):
-            print(f"[HUD // WARN] GraphQL returned warnings or no user: {data.get('errors')}")
-            return get_fallback_data()
+        if "errors" in data or "data" not in data or not data["data"].get("viewer"):
+            raise RuntimeError(f"GitHub GraphQL returned errors or no user: {data.get('errors')}")
 
-        user = data["data"]["user"]
+        user = data["data"]["viewer"]
         cal = user["contributionsCollection"]["contributionCalendar"]
         weeks = cal.get("weeks", [])
         total_commits = cal.get("totalContributions", 0)
@@ -244,9 +244,9 @@ def fetch_github_data(token: str):
             languages = get_fallback_data()["languages"]
 
         return {
-            "total_commits": total_commits if total_commits > 0 else 34,
-            "active_days": active_days if active_days > 0 else 13,
-            "repo_count": repo_count if repo_count > 0 else 6,
+            "total_commits": total_commits,
+            "active_days": active_days,
+            "repo_count": repo_count,
             "languages": languages,
             "weeks": last_26_weeks,
             "start_month": start_month,
@@ -254,8 +254,7 @@ def fetch_github_data(token: str):
         }
 
     except Exception as exc:
-        print(f"[HUD // ERROR] GraphQL fetch failed: {exc}. Using fallback data.")
-        return get_fallback_data()
+        raise RuntimeError(f"GitHub GraphQL fetch failed: {exc}") from exc
 
 
 def get_heat_color(count: int) -> str:
@@ -917,7 +916,7 @@ def main():
     if token:
         print("[HUD // AUTH] GitHub token detected. Querying GraphQL API...")
     else:
-        print("[HUD // AUTH] No token provided. Running with calibrated fallback telemetry.")
+        print("[HUD // AUTH] No token provided. Live contribution data requires GITHUB_TOKEN or GH_TOKEN.")
 
     data = fetch_github_data(token)
 

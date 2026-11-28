@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 import urllib.request
 from collections import defaultdict
 
@@ -78,68 +78,12 @@ def find_github_token() -> str:
     return ""
 
 
-def get_fallback_data():
-    """Returns accurate baseline fallback telemetry when API is unavailable."""
-    now = datetime.now(timezone.utc)
-    return {
-        "total_commits": 34,
-        "active_days": 13,
-        "repo_count": 6,
-        "languages": [
-            {"name": "TypeScript", "pct": 71.9, "color": "#3178c6"},
-            {"name": "Python", "pct": 25.1, "color": "#ffd15c"},
-            {"name": "JavaScript", "pct": 2.7, "color": "#f1e05a"},
-            {"name": "CSS", "pct": 0.3, "color": "#9c7011"},
-        ],
-        "weeks": generate_fallback_weeks(now, 26),
-        "start_month": "May",
-        "end_month": now.strftime("%b"),
-    }
-
-
-def generate_fallback_weeks(now, num_weeks=26):
-    """Generates contribution days matching the known cadence across 26 weeks (~6 months)."""
-    import datetime as dt
-
-    weeks = []
-    end_date = now.date()
-    start_date = end_date - dt.timedelta(days=num_weeks * 7 - 1)
-
-    cur_date = start_date
-    commit_dates = {
-        (end_date - dt.timedelta(days=1)).isoformat(): 3,
-        (end_date - dt.timedelta(days=2)).isoformat(): 5,
-        (end_date - dt.timedelta(days=5)).isoformat(): 2,
-        (end_date - dt.timedelta(days=12)).isoformat(): 4,
-        (end_date - dt.timedelta(days=18)).isoformat(): 1,
-        (end_date - dt.timedelta(days=25)).isoformat(): 3,
-        (end_date - dt.timedelta(days=34)).isoformat(): 6,
-        (end_date - dt.timedelta(days=45)).isoformat(): 2,
-        (end_date - dt.timedelta(days=56)).isoformat(): 4,
-        (end_date - dt.timedelta(days=68)).isoformat(): 1,
-        (end_date - dt.timedelta(days=80)).isoformat(): 2,
-        (end_date - dt.timedelta(days=95)).isoformat(): 1,
-    }
-
-    current_week = []
-    for _ in range(num_weeks * 7):
-        date_str = cur_date.isoformat()
-        count = commit_dates.get(date_str, 0)
-        weekday = (cur_date.weekday() + 1) % 7
-        current_week.append({
-            "contributionCount": count,
-            "date": date_str,
-            "weekday": weekday
-        })
-        if len(current_week) == 7:
-            weeks.append({"contributionDays": current_week})
-            current_week = []
-        cur_date += dt.timedelta(days=1)
-
-    if current_week:
-        weeks.append({"contributionDays": current_week})
-
-    return weeks[-num_weeks:]
+DEFAULT_LANGUAGES = [
+    {"name": "TypeScript", "pct": 71.9, "color": "#3178c6"},
+    {"name": "Python", "pct": 25.1, "color": "#ffd15c"},
+    {"name": "JavaScript", "pct": 2.7, "color": "#f1e05a"},
+    {"name": "CSS", "pct": 0.3, "color": "#9c7011"},
+]
 
 
 def fetch_github_data(token: str):
@@ -150,8 +94,8 @@ def fetch_github_data(token: str):
         )
 
     query = """
-    query {
-      viewer {
+    query($login: String!) {
+      user(login: $login) {
         contributionsCollection {
           contributionCalendar {
             totalContributions
@@ -185,7 +129,7 @@ def fetch_github_data(token: str):
 
     req = urllib.request.Request(
         GRAPHQL_URL,
-        data=json.dumps({"query": query}).encode("utf-8"),
+        data=json.dumps({"query": query, "variables": {"login": USER_LOGIN}}).encode("utf-8"),
         headers={
             "User-Agent": "NeuralTelemetryBot/2.0",
             "Authorization": f"Bearer {token}",
@@ -197,11 +141,18 @@ def fetch_github_data(token: str):
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
 
-        if "errors" in data or "data" not in data or not data["data"].get("viewer"):
-            raise RuntimeError(f"GitHub GraphQL returned errors or no user: {data.get('errors')}")
+        if not isinstance(data, dict):
+            raise RuntimeError("GitHub GraphQL returned an invalid response body.")
+        if data.get("errors"):
+            raise RuntimeError(f"GitHub GraphQL returned errors: {data['errors']}")
 
-        user = data["data"]["viewer"]
-        cal = user["contributionsCollection"]["contributionCalendar"]
+        user = (data.get("data") or {}).get("user")
+        if not user:
+            raise RuntimeError(f"GitHub GraphQL returned no profile for {USER_LOGIN}.")
+
+        cal = (user.get("contributionsCollection") or {}).get("contributionCalendar")
+        if not cal or "weeks" not in cal:
+            raise RuntimeError("GitHub GraphQL response is missing the contribution calendar.")
         weeks = cal.get("weeks", [])
         total_commits = cal.get("totalContributions", 0)
 
@@ -241,7 +192,7 @@ def fetch_github_data(token: str):
                 color = LANGUAGE_COLORS.get(name, "#ffd15c")
                 languages.append({"name": name, "pct": pct, "color": color})
         else:
-            languages = get_fallback_data()["languages"]
+            languages = [language.copy() for language in DEFAULT_LANGUAGES]
 
         return {
             "total_commits": total_commits,

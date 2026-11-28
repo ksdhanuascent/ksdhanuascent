@@ -8,12 +8,21 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - banner.svg
+      - neural-heatmap.svg
+      - system-telemetry.svg
+      - tech-loop.svg
   repository_dispatch:
     types:
       - commit-pushed
 
 permissions:
   contents: write
+
+concurrency:
+  group: neural-profile-telemetry-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   telemetry:
@@ -29,7 +38,7 @@ jobs:
 
       - name: Generate Profile Telemetry SVGs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python update_neural_profile.py
 

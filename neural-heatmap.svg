@@ -242,10 +242,11 @@
       <rect x="522.0" y="159.0" width="14.5" height="13.5" rx="3" fill="#9c7011"><title>2026-11-28: 5 synapses</title></rect>
       <rect x="541.5" y="60.0" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-11-29: 0 synapses</title></rect>
       <rect x="541.5" y="76.5" width="14.5" height="13.5" rx="3" fill="#59400a"><title>2026-11-30: 1 synapses</title></rect>
+      <rect x="541.5" y="93.0" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-12-01: 0 synapses</title></rect>
   </g>
 
   <!-- Horizon & Legend (x = 54..556) -->
-  <text x="54" y="196" class="mono" font-size="9.5" font-weight="500" fill="#94a3b8">Jun – Nov (6 Months)</text>
+  <text x="54" y="196" class="mono" font-size="9.5" font-weight="500" fill="#94a3b8">Jun – Dec (6 Months)</text>
 
   <g transform="translate(420, 186)">
     <text x="0" y="9" class="mono" font-size="8.5" fill="#64748b" text-anchor="end">Idle</text>

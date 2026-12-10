@@ -243,7 +243,8 @@
       <rect x="541.5" y="60.0" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-12-06: 0 synapses</title></rect>
       <rect x="541.5" y="76.5" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-12-07: 0 synapses</title></rect>
       <rect x="541.5" y="93.0" width="14.5" height="13.5" rx="3" fill="#9c7011"><title>2026-12-08: 3 synapses</title></rect>
-      <rect x="541.5" y="109.5" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-12-09: 0 synapses</title></rect>
+      <rect x="541.5" y="109.5" width="14.5" height="13.5" rx="3" fill="#59400a"><title>2026-12-09: 2 synapses</title></rect>
+      <rect x="541.5" y="126.0" width="14.5" height="13.5" rx="3" fill="#161f30"><title>2026-12-10: 0 synapses</title></rect>
   </g>
 
   <!-- Horizon & Legend (x = 54..556) -->
@@ -277,41 +278,41 @@
 
   <!-- 3 Compact Telemetry KPIs in Calm Muted Gold (#b89b5e) -->
   <g transform="translate(605, 84)">
-    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">62</text>
+    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">64</text>
     <text x="0" y="37" class="mono" font-size="8" font-weight="600" fill="#64748b" letter-spacing="0.5">COMMITS</text>
   </g>
 
   <g transform="translate(692, 84)">
-    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">20d</text>
+    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">21d</text>
     <text x="0" y="37" class="mono" font-size="8" font-weight="600" fill="#64748b" letter-spacing="0.5">ACTIVE CADENCE</text>
   </g>
 
   <g transform="translate(802, 84)">
-    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">6</text>
+    <text x="0" y="22" class="mono" font-size="22" font-weight="700" fill="#b89b5e">7</text>
     <text x="0" y="37" class="mono" font-size="8" font-weight="600" fill="#64748b" letter-spacing="0.5">REPOS</text>
   </g>
 
   <!-- Core Language Distribution Segmented Bar (width = 266) -->
   <g clip-path="url(#langBarClip)">
-      <rect x="605.0" y="146" width="148.4" height="7" fill="#3178c6" />
-      <rect x="753.4" y="146" width="111.5" height="7" fill="#ffd15c" />
-      <rect x="864.9" y="146" width="5.6" height="7" fill="#f1e05a" />
-      <rect x="870.5" y="146" width="0.5" height="7" fill="#9c7011" />
+      <rect x="605.0" y="146" width="160.7" height="7" fill="#3178c6" />
+      <rect x="765.7" y="146" width="93.6" height="7" fill="#ffd15c" />
+      <rect x="859.3" y="146" width="10.4" height="7" fill="#f1e05a" />
+      <rect x="869.7" y="146" width="1.3" height="7" fill="#e34c26" />
   </g>
 
   <!-- Compact 2x2 Language Breakdown -->
   <!-- Row 1 -->
   <circle cx="608" cy="170" r="3" fill="#3178c6" />
-  <text x="617" y="173" class="mono" font-size="9" fill="#94a3b8">TypeScript <tspan fill="#f1f5f9" font-weight="600">55.8%</tspan></text>
+  <text x="617" y="173" class="mono" font-size="9" fill="#94a3b8">TypeScript <tspan fill="#f1f5f9" font-weight="600">60.3%</tspan></text>
 
   <circle cx="738" cy="170" r="3" fill="#ffd15c" />
-  <text x="747" y="173" class="mono" font-size="9" fill="#94a3b8">Python <tspan fill="#f1f5f9" font-weight="600">41.9%</tspan></text>
+  <text x="747" y="173" class="mono" font-size="9" fill="#94a3b8">Python <tspan fill="#f1f5f9" font-weight="600">35.1%</tspan></text>
 
   <!-- Row 2 -->
   <circle cx="608" cy="191" r="3" fill="#f1e05a" />
-  <text x="617" y="194" class="mono" font-size="9" fill="#94a3b8">JavaScript <tspan fill="#f1f5f9" font-weight="600">2.1%</tspan></text>
+  <text x="617" y="194" class="mono" font-size="9" fill="#94a3b8">JavaScript <tspan fill="#f1f5f9" font-weight="600">3.9%</tspan></text>
 
-  <circle cx="738" cy="191" r="3" fill="#9c7011" />
-  <text x="747" y="194" class="mono" font-size="9" fill="#94a3b8">CSS <tspan fill="#f1f5f9" font-weight="600">0.2%</tspan></text>
+  <circle cx="738" cy="191" r="3" fill="#e34c26" />
+  <text x="747" y="194" class="mono" font-size="9" fill="#94a3b8">HTML <tspan fill="#f1f5f9" font-weight="600">0.5%</tspan></text>
 
 </svg>
